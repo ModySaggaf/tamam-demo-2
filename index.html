@@ -763,7 +763,7 @@ const D = {
     fresh: "Start fresh", fresh_s: "Clear everything and set your opening custody", fresh_q: "Opening custody balance (SAR)", fresh_go: "Clear and start",
     fresh_done: "Started fresh", export: "Export to Excel (CSV)", export_s: "All entries as a spreadsheet file",
     work_seen: "Work seen", equipment: "Equipment", ppe_ok: "Everyone visible wears helmet and vest", conf: "Confidence", frames_lbl: "Frames analysed",
-    video_title: "Site video · {s}", decided_ok: "Decision saved", web_dash: "Web dashboard", web_dash_s: "Charts, statements and approvals on a big screen"
+    video_title: "Site video · {s}", decided_ok: "Decision saved", web_dash: "Web dashboard", web_dash_s: "Charts, statements and approvals on a big screen", unsynced_q: "{n} item(s) are not uploaded yet and will be lost if you sign out. Sign out anyway?"
   },
   ar: {
     brand: "تمام", gm: "صباح الخير", wName: "خالد", role_w: "مهندس موقع",
@@ -872,7 +872,7 @@ const D = {
     fresh: "البدء من جديد", fresh_s: "مسح كل البيانات وتحديد رصيد العهدة الافتتاحي", fresh_q: "رصيد العهدة الافتتاحي (ر.س)", fresh_go: "مسح والبدء",
     fresh_done: "تم البدء من جديد", export: "تصدير إلى Excel (CSV)", export_s: "كل العمليات في ملف جدول",
     work_seen: "الأعمال المرصودة", equipment: "المعدات", ppe_ok: "كل من يظهر يرتدي الخوذة والسترة", conf: "الثقة", frames_lbl: "اللقطات المحللة",
-    video_title: "فيديو الموقع · {s}", decided_ok: "تم حفظ القرار", web_dash: "لوحة التحكم على الويب", web_dash_s: "الرسوم وكشوف العهدة والموافقات على شاشة كبيرة"
+    video_title: "فيديو الموقع · {s}", decided_ok: "تم حفظ القرار", web_dash: "لوحة التحكم على الويب", web_dash_s: "الرسوم وكشوف العهدة والموافقات على شاشة كبيرة", unsynced_q: "{n} عملية لم تُرفع بعد وستُفقد عند الخروج. هل تريد الخروج؟"
   }
 };
 
@@ -2475,11 +2475,13 @@ const A = {
       PH.w.authBusy = false; render();
     }
   },
-  demoMode() { S.mode = 'demo'; saveState(); render(); },
+  demoMode() { const keepLang = lang; S = createDefaultState(); S.lang = keepLang; S.mode = 'demo'; saveState(); render(); },
   async signOut() {
+    if (isCloud() && S.offlineQueue.length && !confirm(t('unsynced_q', { n: S.offlineQueue.length }))) return;
     try { if (sb) await sb.auth.signOut(); } catch (_) {}
     const keepLang = lang;
     S = createDefaultState(); S.lang = keepLang; S.mode = undefined;
+    Object.assign(S, { acts: [], walletMoves: [], feed: [], wallet: 0, spentToday: 0, offlineQueue: [], seenHashes: [], seenKeys: [], topups: [], ledger: [] });
     CLOUD.profile = null; CLOUD.session = null; CLOUD.team = []; CLOUD.pendEntries = []; CLOUD.pendTopups = [];
     PH.w.tab = 'home'; saveState(); render();
   },
