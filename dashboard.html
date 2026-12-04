@@ -530,7 +530,7 @@ function merchBars(list) {
 function teamCard(x) {
   const low = Number(x.balance) < 500;
   return `<div class="card eng" style="box-shadow:inset 0 0 0 1px var(--line)">
-    <div class="hd"><div class="av">${esc(Array.from(x.full_name || x.email || '?')[0])}</div><div style="min-width:0"><b>${esc(x.full_name || x.email)}${x.role === 'owner' ? ` <span class="flag ok">${x.engineer_id === S.profile.id ? t('you') : t('owner')}</span>` : ''}</b><small>${esc(x.email || '')}</small></div></div>
+    <div class="hd"><div class="av">${esc(Array.from(x.full_name || x.email || '?')[0])}</div><div style="min-width:0"><b>${esc(x.full_name || x.email)}${x.role === 'owner' ? ` <span style="color:var(--muted);font-weight:600">(${t('owner')})</span>` : ''}</b><small>${esc(x.email || '')}</small></div></div>
     <div><span class="bal num">${fmt2(x.balance)}</span> <small style="color:var(--muted)">${t('sar')}</small></div>
     <div class="meta"><span>${t('spent_today')}: <b class="num">${fmt(x.spent_today)}</b></span>${Number(x.awaiting) ? `<span>${t('pending')}: <b class="num">${fmt(x.awaiting)}</b></span>` : ''}</div>
     <div style="display:flex;justify-content:space-between;align-items:center">${low ? `<span class="flag warn">${I('alert', 13)} ${t('low_cash')}</span>` : `<span class="flag ok">${I('check', 13)} ${t('healthy')}</span>`}
