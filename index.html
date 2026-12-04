@@ -249,6 +249,9 @@ body.is-standalone .nav{height:calc(74px + var(--safe-bottom));padding-bottom:va
 .dev .lbl-f{display:flex;align-items:center;gap:6px}
 .spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--g1);border-top-color:var(--g7);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.person-f{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.person-f label{font-size:13px;font-weight:700;color:var(--muted);flex:none}
+.person-f select{height:44px;background:#fff;flex:1}
 .wk-rate{font-size:12.5px;font-weight:700;color:var(--g7);white-space:nowrap}
 </style>
 </head>
@@ -752,7 +755,7 @@ const D = {
     auth_sub: "Field accounting for site engineers", sign_in: "Sign in", sign_up: "Create account", your_name: "Your name",
     email: "Email", password: "Password", please_wait: "Please wait…", try_demo: "Try the demo without an account",
     demo_hint: "Demo mode keeps sample data on this phone only.", auth_fail: "Could not sign in: {m}", pw_short: "Password must be at least 8 characters",
-    team_cash: "Team cash in hand", team_lbl: "Team", you: "You", to_approve: "Review approvals ({n})", engineers: "Engineers", refresh: "Refresh", syncing: "Syncing…",
+    team_cash: "Team cash in hand", team_lbl: "Custody balances", you: "You", t_act_all: "Activity", person_lbl: "Person", p_all: "Everyone", p_me: "Me", to_approve: "Review approvals ({n})", engineers: "Engineers", refresh: "Refresh", syncing: "Syncing…",
     entries_n: "{n} entries today", awaiting_s: "waiting", no_engineers: "No engineers yet. Ask them to create an account.",
     approvals: "Approvals", t_appr: "Approvals", rc_over: "Receipts over 500 SAR", topups_t: "Top-up requests", nothing_appr: "Nothing waiting for approval",
     approve: "Approve", reject: "Reject", view_photo: "View photo", view_voucher: "View voucher", approved_msg: "Approved", rejected_msg: "Rejected",
@@ -861,7 +864,7 @@ const D = {
     auth_sub: "محاسبة ميدانية لمهندسي المواقع", sign_in: "تسجيل الدخول", sign_up: "إنشاء حساب", your_name: "اسمك",
     email: "البريد الإلكتروني", password: "كلمة المرور", please_wait: "يرجى الانتظار…", try_demo: "جرّب النسخة التجريبية بدون حساب",
     demo_hint: "الوضع التجريبي يحفظ بيانات نموذجية على هذا الجوال فقط.", auth_fail: "تعذّر الدخول: {m}", pw_short: "كلمة المرور 8 أحرف على الأقل",
-    team_cash: "عهدة الفريق النقدية", team_lbl: "الفريق", you: "أنت", to_approve: "مراجعة الموافقات ({n})", engineers: "المهندسون", refresh: "تحديث", syncing: "جارٍ المزامنة…",
+    team_cash: "عهدة الفريق النقدية", team_lbl: "أرصدة العهدة", you: "أنت", t_act_all: "النشاط", person_lbl: "الشخص", p_all: "الكل", p_me: "أنا", to_approve: "مراجعة الموافقات ({n})", engineers: "المهندسون", refresh: "تحديث", syncing: "جارٍ المزامنة…",
     entries_n: "{n} عملية اليوم", awaiting_s: "معلّق", no_engineers: "لا يوجد مهندسون بعد. اطلب منهم إنشاء حساب.",
     approvals: "الموافقات", t_appr: "الموافقات", rc_over: "فواتير أكثر من 500 ر.س", topups_t: "طلبات تغذية العهدة", nothing_appr: "لا يوجد شيء بانتظار الموافقة",
     approve: "موافقة", reject: "رفض", view_photo: "عرض الصورة", view_voucher: "عرض السند", approved_msg: "تمت الموافقة", rejected_msg: "تم الرفض",
@@ -1319,7 +1322,11 @@ function wHome() {
 function wAct() {
   const flt = S.actFilter || 'all';
   const q = (PH.w.q || '').trim().toLowerCase();
+  const me = CLOUD.profile && CLOUD.profile.id;
+  const person = isOwner() ? (PH.w.actPerson || 'all') : 'all';
+  const target = person === 'me' ? me : person;
   const filtered = S.acts.filter(a => {
+    if (person !== 'all' && (a.eng || me) !== target) return false;
     if (flt === 'pend' && a.st !== 'pend' && !isQueued(a)) return false;
     if (flt !== 'all' && flt !== 'pend' && a.k !== flt) return false;
     if (q && !(L(a.ti).toLowerCase().includes(q) || String(a.no || '').toLowerCase().includes(q))) return false;
@@ -1337,9 +1344,13 @@ function wAct() {
   const chip = (k, lbl) => `<button class="chip ${flt === k ? 'sel' : ''}" data-a="actFilter" data-k="${k}" data-flt="${k}" data-filter="${k}">${t(lbl)}</button>`;
   const offNote = S.offline
     ? `<div class="note warn">${I('wifioff', 18)}<span style="flex:1">${S.offlineQueue.length ? t('off_note', { n: S.offlineQueue.length }) : t('off_note0')}</span></div>` : '';
-  return `<div class="h"><div class="hello"><b style="font-size:24px;color:var(--g9)">${t('my_activity')}</b></div></div>
+  const people = isOwner() ? [{ v: 'all', n: t('p_all') }, { v: 'me', n: t('p_me') },
+    ...(CLOUD.team || []).filter(r => r.engineer_id !== me).map(r => ({ v: r.engineer_id, n: r.full_name || r.email }))] : [];
+  return `<div class="h"><div class="hello"><b style="font-size:24px;color:var(--g9)">${isOwner() ? t('t_act_all') : t('my_activity')}</b></div></div>
     ${offNote}
-    <div class="search">${I('search', 18)}<input id="act-search" class="inp" type="search" placeholder="${escAttr(t('search_ph'))}" value="${escAttr(PH.w.q || '')}" aria-label="${escAttr(t('search_ph'))}"></div>
+    ${PH.w.showSearch || PH.w.q ? `<div class="search">${I('search', 18)}<input id="act-search" class="inp" type="search" placeholder="${escAttr(t('search_ph'))}" value="${escAttr(PH.w.q || '')}" aria-label="${escAttr(t('search_ph'))}"></div>` : ''}
+    ${isOwner() ? `<div class="person-f"><label for="act-person">${t('person_lbl')}</label>
+      <select id="act-person" class="inp">${people.map(o => `<option value="${escAttr(o.v)}" ${o.v === person ? 'selected' : ''}>${escHtml(o.n)}</option>`).join('')}</select></div>` : ''}
     <div class="chips scroll" style="margin-bottom:4px">
       ${chip('all', 'flt_all')}${chip('pend', 'flt_pend')}${chip('receipt', 'flt_receipt')}${chip('labor', 'flt_labor')}${chip('video', 'flt_video')}
     </div>
@@ -1928,7 +1939,7 @@ function workerUI() {
   if (isOwner()) {
     const nPend = (CLOUD.pendEntries || []).length + (CLOUD.pendTopups || []).length;
     if (w.flow) return frame(`${bannerHTML()}${flowUI()}${sheetUI()}`, w.flow.dark);
-    const onav = `<nav class="nav">${nb('home', 'home', 't_home')}${nb('appr', 'check', 't_appr', nPend || '')}<button class="fab" data-a="wsheet" aria-label="add">${I('plus', 26)}</button>${nb('act', 'list', 't_act')}${nb('me', 'user', 't_me')}</nav>`;
+    const onav = `<nav class="nav">${nb('home', 'home', 't_home')}${nb('appr', 'check', 't_appr', nPend || '')}<button class="fab" data-a="wsheet" aria-label="add">${I('plus', 26)}</button>${nb('act', 'list', 't_act_all')}${nb('me', 'user', 't_me')}</nav>`;
     const om = w.tab === 'appr' ? approvalsUI() : w.tab === 'act' ? wAct() : w.tab === 'me' ? meScreen() : ownerHome();
     return frame(`${bannerHTML()}<div class="body">${om}</div>${onav}${sheetUI()}`, false);
   }
@@ -1967,7 +1978,9 @@ window._lastSigStrokes = [];
 const A = {
   wtab(p, d) {
     stopActiveMedia();
-    PH.w.tab = d.t || d.tab || 'home';
+    const nextTab = d.t || d.tab || 'home';
+    if (nextTab !== 'act' && !PH.w.q) PH.w.showSearch = false;
+    PH.w.tab = nextTab;
     PH.w.flow = null;
     PH.w.sheet = null;
     PH.w.resetScroll = true;
@@ -1979,6 +1992,11 @@ const A = {
   openInstall() { PH.w.sheet = 'install'; render(); },
   openAct(p, d) { PH.w.actDetailId = d.id; PH.w.sheet = 'actDetail'; render(); },
   actFilter(p, d) { S.actFilter = d.k || d.flt || d.filter || 'all'; saveState(); render(); },
+  personAct(p, d) {
+    PH.w.actPerson = d.id || 'all';
+    S.actFilter = 'all';
+    A.wtab('w', { t: 'act' });
+  },
   showCw() { if (PH.w.flow) { PH.w.flow.showCw = true; render(); } },
   topAmt(p, d) { PH.w.topAmt = Number(d.v) || 5000; PH.w.topOther = false; render(); },
   topOther() { PH.w.topOther = true; render(); const i = document.getElementById('topup-req-amt'); if (i) { i.focus(); i.select(); } },
@@ -2698,6 +2716,24 @@ document.addEventListener('input', async e => {
   }
 });
 
+document.addEventListener('change', e => {
+  if (e.target.id === 'act-person') { PH.w.actPerson = e.target.value; render(); }
+});
+
+// Pull down at the top of Activity to reveal the search bar (wheel up on a computer)
+(() => {
+  let y0 = null;
+  const atTop = () => { const b = document.querySelector('.body'); return b && b.scrollTop <= 0; };
+  const reveal = () => {
+    if (PH.w.tab !== 'act' || PH.w.flow || PH.w.showSearch || !S.mode) return;
+    PH.w.showSearch = true; render();
+    const i = document.getElementById('act-search'); if (i) i.focus();
+  };
+  document.addEventListener('touchstart', e => { y0 = atTop() ? e.touches[0].clientY : null; }, { passive: true });
+  document.addEventListener('touchmove', e => { if (y0 !== null && e.touches[0].clientY - y0 > 60) { y0 = null; reveal(); } }, { passive: true });
+  document.addEventListener('wheel', e => { if (e.deltaY < -20 && atTop()) reveal(); }, { passive: true });
+})();
+
 // File upload handlers for Receipt Photo (#rcpt-file) and Site Video (#video-file)
 document.addEventListener('change', async e => {
   const tEl = e.target;
@@ -2869,7 +2905,7 @@ function rowToAct(r) {
     amt: Number(r.amount) || 0, vat: Number(r.vat) || 0, vatNo: r.vat_no || '', st: r.status, isRefund: r.is_refund,
     pay: r.pay, stage: r.stage, sha256: r.sha256, compKey: r.comp_key, dt, tm,
     tafqeetAr: d.tafqeetAr, tafqeetEn: d.tafqeetEn, job: d.job, report: d.report, dur: d.dur,
-    photoPath: r.photo_path, voucherPath: r.voucher_path, who: r.profiles ? r.profiles.full_name : '', note: r.decision_note || ''
+    eng: r.engineer_id, photoPath: r.photo_path, voucherPath: r.voucher_path, who: r.profiles ? r.profiles.full_name : '', note: r.decision_note || ''
   };
 }
 
@@ -3132,11 +3168,12 @@ function ownerHome() {
       <button class="btn amber w" style="margin-top:12px" data-a="wtab" data-t="appr" data-tab="appr">${I('check', 16)} ${t('to_approve', { n: nPend })}</button>
     </div>
     <div class="sec"><span>${t('team_lbl')}</span><button data-a="syncNow">${CLOUD.syncing ? t('syncing') : t('refresh')}</button></div>
-    <div class="list">${team.map(r => `<div class="row">
+    <div class="list">${team.map(r => `<button class="row" style="width:100%;text-align:start" data-a="personAct" data-id="${escAttr(r.engineer_id === (CLOUD.profile && CLOUD.profile.id) ? 'me' : r.engineer_id)}">
         <div class="av">${escHtml(Array.from(r.full_name || r.email || '?')[0] || '?')}</div>
         <div class="t"><b>${escHtml(r.full_name || r.email)}${r.role === 'owner' ? ` <span class="mut" style="font-weight:600">(${t('role_owner')})</span>` : ''}</b><span>${t('spent_today')} <span class="num">${fmt(r.spent_today)}</span> · ${t('entries_n', { n: r.entries_today })}</span></div>
         <div class="amt"><span class="num">${fmt(r.balance)}</span><span class="stt ${Number(r.awaiting) > 0 ? 'pend' : 'ok'}">${Number(r.awaiting) > 0 ? `${fmt(r.awaiting)} ${t('awaiting_s')}` : t('sar')}</span></div>
-      </div>`).join('') || `<div class="emp">${t('no_engineers')}</div>`}</div>`;
+        <span class="mut flip">${I('chev')}</span>
+      </button>`).join('') || `<div class="emp">${t('no_engineers')}</div>`}</div>`;
 }
 
 function approvalsUI() {
