@@ -673,7 +673,7 @@ const D = {
     stage: "Stage", pay_by: "Paid by", p_cash: "Cash", p_card: "Card",
     refund_lbl: "Refund / Return Receipt (فاتورة رجيع)", refund_hint: "Credits cash back to your custody wallet",
     over_limit: "Over 500 SAR — requires manager approval (Pending).",
-    auto_ok: "500 SAR or under — approved automatically.",
+    auto_ok: "500 SAR or under — approved automatically.", owner_ok: "Owner entry — approved automatically.",
     refund_ok: "Refund receipt — credits back to your custody wallet.",
     dup_blocked: "Duplicate Receipt Blocked! Matches an already recorded SHA-256 hash or Composite Key.",
     submit: "Submit Receipt", done: "Done", saved: "Receipt Recorded", voucher: "Voucher",
@@ -752,7 +752,7 @@ const D = {
     auth_sub: "Field accounting for site engineers", sign_in: "Sign in", sign_up: "Create account", your_name: "Your name",
     email: "Email", password: "Password", please_wait: "Please wait…", try_demo: "Try the demo without an account",
     demo_hint: "Demo mode keeps sample data on this phone only.", auth_fail: "Could not sign in: {m}", pw_short: "Password must be at least 8 characters",
-    team_cash: "Team cash in hand", to_approve: "Review approvals ({n})", engineers: "Engineers", refresh: "Refresh", syncing: "Syncing…",
+    team_cash: "Team cash in hand", team_lbl: "Team", you: "You", to_approve: "Review approvals ({n})", engineers: "Engineers", refresh: "Refresh", syncing: "Syncing…",
     entries_n: "{n} entries today", awaiting_s: "waiting", no_engineers: "No engineers yet. Ask them to create an account.",
     approvals: "Approvals", t_appr: "Approvals", rc_over: "Receipts over 500 SAR", topups_t: "Top-up requests", nothing_appr: "Nothing waiting for approval",
     approve: "Approve", reject: "Reject", view_photo: "View photo", view_voucher: "View voucher", approved_msg: "Approved", rejected_msg: "Rejected",
@@ -782,7 +782,7 @@ const D = {
     stage: "المرحلة", pay_by: "طريقة الدفع", p_cash: "نقداً", p_card: "بطاقة",
     refund_lbl: "فاتورة رجيع / استرداد", refund_hint: "تُضاف قيمة الفاتورة النقدية إلى رصيد عهدتك",
     over_limit: "أكثر من 500 ر.س — تُحوّل لموافقة المدير أولاً.",
-    auto_ok: "500 ر.س أو أقل — اعتماد تلقائي فوري.",
+    auto_ok: "500 ر.س أو أقل — اعتماد تلقائي فوري.", owner_ok: "عملية المالك — اعتماد تلقائي.",
     refund_ok: "فاتورة رجيع — تعيد المبلغ إلى عهدتك النقدية.",
     dup_blocked: "تم حظر فاتورة مكررة! تطابق بصمة SHA-256 أو المفتاح المركب لفاتورة مسجلة مسبقاً.",
     submit: "حفظ وإرسال الفاتورة", done: "تم", saved: "تم تسجيل الفاتورة", voucher: "رقم السند",
@@ -861,7 +861,7 @@ const D = {
     auth_sub: "محاسبة ميدانية لمهندسي المواقع", sign_in: "تسجيل الدخول", sign_up: "إنشاء حساب", your_name: "اسمك",
     email: "البريد الإلكتروني", password: "كلمة المرور", please_wait: "يرجى الانتظار…", try_demo: "جرّب النسخة التجريبية بدون حساب",
     demo_hint: "الوضع التجريبي يحفظ بيانات نموذجية على هذا الجوال فقط.", auth_fail: "تعذّر الدخول: {m}", pw_short: "كلمة المرور 8 أحرف على الأقل",
-    team_cash: "عهدة الفريق النقدية", to_approve: "مراجعة الموافقات ({n})", engineers: "المهندسون", refresh: "تحديث", syncing: "جارٍ المزامنة…",
+    team_cash: "عهدة الفريق النقدية", team_lbl: "الفريق", you: "أنت", to_approve: "مراجعة الموافقات ({n})", engineers: "المهندسون", refresh: "تحديث", syncing: "جارٍ المزامنة…",
     entries_n: "{n} عملية اليوم", awaiting_s: "معلّق", no_engineers: "لا يوجد مهندسون بعد. اطلب منهم إنشاء حساب.",
     approvals: "الموافقات", t_appr: "الموافقات", rc_over: "فواتير أكثر من 500 ر.س", topups_t: "طلبات تغذية العهدة", nothing_appr: "لا يوجد شيء بانتظار الموافقة",
     approve: "موافقة", reject: "رفض", view_photo: "عرض الصورة", view_voucher: "عرض السند", approved_msg: "تمت الموافقة", rejected_msg: "تم الرفض",
@@ -1271,6 +1271,7 @@ function actRow(a) {
   </div>`;
 }
 
+const needsAppr = (total, refund) => !refund && Number(total || 0) > 500 && !isOwner();
 const meName = () => isCloud()
   ? ((CLOUD.profile && CLOUD.profile.full_name) || ((CLOUD.session && CLOUD.session.user.email) || '').split('@')[0] || '…')
   : t('wName');
@@ -1458,7 +1459,7 @@ function meScreen() {
         <div class="t"><b>${t('export')}</b><span>${t('export_s')}</span></div>
         <span class="mut flip">${I('chev')}</span>
       </button>
-      ${isOwner() ? '' : `<button class="mrow" data-a="freshOpen">
+      ${`<button class="mrow" data-a="freshOpen">
         <div class="ico r">${I('refresh', 18)}</div>
         <div class="t"><b>${t('fresh')}</b><span>${t('fresh_s')}</span></div>
         <span class="mut flip">${I('chev')}</span>
@@ -1568,7 +1569,7 @@ const fhead = (title, f, steps) =>
 
 function fReceipt(f) {
   if (f.step === 3) {
-    const over = !f.isRefund && f.total > 500;
+    const over = needsAppr(f.total, f.isRefund);
     return `<div class="flow">${fhead(t('q_receipt'), f, 3)}
       <div class="fb" style="text-align:center">
         <div class="okc">${I('check', 34)}</div>
@@ -1594,7 +1595,7 @@ function fReceipt(f) {
   const validTax = /^3\d{13}3$/.test(String(f.taxNo || '').trim());
   const vatVal = computeReceiptVat(f.taxNo, f.total);
   f.vat = vatVal;
-  const over = !f.isRefund && Number(f.total || 0) > 500;
+  const over = needsAppr(f.total, f.isRefund);
   const qrRead = Boolean(f.rawTlv);
 
   const devTools = S.devMode ? `
@@ -1695,7 +1696,7 @@ function fReceipt(f) {
     <div class="ff">
       <div id="rcpt-routing-pill" class="pill ${f.isRefund ? 'b' : over ? 'a' : 'g'}" style="margin-bottom:8px;padding:8px 12px;border-radius:11px;font-size:12px;white-space:normal;display:flex;justify-content:center">
         ${f.isRefund ? I('check', 14) : over ? I('clock', 14) : I('check', 14)}
-        <span>${f.isRefund ? t('refund_ok') : over ? t('over_limit') : t('auto_ok')}</span>
+        <span>${f.isRefund ? t('refund_ok') : over ? t('over_limit') : (isOwner() ? t('owner_ok') : t('auto_ok'))}</span>
       </div>
       <button class="btn p w big ${f.isDuplicate ? 'dis' : ''}" data-a="subRcpt" ${f.isDuplicate ? 'disabled' : ''}>${t('submit')}</button>
     </div>
@@ -1932,7 +1933,8 @@ function workerUI() {
   if (isCloud() && (!CLOUD.profile || !S.loadedOnce) && canReachCloud()) return frame(`${bannerHTML()}${loadingUI()}`, false);
   if (isOwner()) {
     const nPend = (CLOUD.pendEntries || []).length + (CLOUD.pendTopups || []).length;
-    const onav = `<nav class="nav">${nb('home', 'home', 't_home')}${nb('appr', 'check', 't_appr', nPend || '')}${nb('act', 'list', 't_act')}${nb('me', 'user', 't_me')}</nav>`;
+    if (w.flow) return frame(`${bannerHTML()}${flowUI()}${sheetUI()}`, w.flow.dark);
+    const onav = `<nav class="nav">${nb('home', 'home', 't_home')}${nb('appr', 'check', 't_appr', nPend || '')}<button class="fab" data-a="wsheet" aria-label="add">${I('plus', 26)}</button>${nb('act', 'list', 't_act')}${nb('me', 'user', 't_me')}</nav>`;
     const om = w.tab === 'appr' ? approvalsUI() : w.tab === 'act' ? wAct() : w.tab === 'me' ? meScreen() : ownerHome();
     return frame(`${bannerHTML()}<div class="body">${om}</div>${onav}${sheetUI()}`, false);
   }
@@ -2103,7 +2105,7 @@ const A = {
     if (!String(f.merchant || '').trim() || !(Number(f.total) > 0)) { banner('alert', t('need_fields'), ''); return; }
     const total = Math.max(0, +(Number(f.total) || 0).toFixed(2));
     const vat = computeReceiptVat(f.taxNo, total);
-    const over = !f.isRefund && total > 500;
+    const over = needsAppr(total, f.isRefund);
     const vno = 'CHA-2611-' + String(S.vno++).padStart(4, '0');
     f.no = vno;
     f.total = total;
@@ -2687,11 +2689,11 @@ document.addEventListener('input', async e => {
       if (f.isDuplicate) subBtn.setAttribute('disabled', 'disabled');
       else subBtn.removeAttribute('disabled');
     }
-    const over = !f.isRefund && Number(f.total || 0) > 500;
+    const over = needsAppr(f.total, f.isRefund);
     const routePill = document.getElementById('rcpt-routing-pill');
     if (routePill) {
       routePill.className = `pill ${f.isRefund ? 'b' : over ? 'a' : 'g'}`;
-      routePill.innerHTML = `${f.isRefund ? I('check', 14) : over ? I('clock', 14) : I('check', 14)} <span>${f.isRefund ? t('refund_ok') : over ? t('over_limit') : t('auto_ok')}</span>`;
+      routePill.innerHTML = `${f.isRefund ? I('check', 14) : over ? I('clock', 14) : I('check', 14)} <span>${f.isRefund ? t('refund_ok') : over ? t('over_limit') : (isOwner() ? t('owner_ok') : t('auto_ok'))}</span>`;
     }
   }
 
@@ -3135,10 +3137,16 @@ function ownerHome() {
       </div>
       <button class="btn amber w" style="margin-top:12px" data-a="wtab" data-t="appr" data-tab="appr">${I('check', 16)} ${t('to_approve', { n: nPend })}</button>
     </div>
-    <div class="sec"><span>${t('engineers')}</span><button data-a="syncNow">${CLOUD.syncing ? t('syncing') : t('refresh')}</button></div>
+    <div class="sec"><span>${t('add_title')}</span></div>
+    <div class="quick">
+      <button data-a="flow" data-f="receipt"><div class="ico g">${I('scan', 22)}</div>${t('q_receipt')}</button>
+      <button data-a="flow" data-f="labor"><div class="ico a">${I('users', 22)}</div>${t('q_labor')}</button>
+      <button data-a="flow" data-f="video"><div class="ico b">${I('video', 22)}</div>${t('q_video')}</button>
+    </div>
+    <div class="sec"><span>${t('team_lbl')}</span><button data-a="syncNow">${CLOUD.syncing ? t('syncing') : t('refresh')}</button></div>
     <div class="list">${team.map(r => `<div class="row">
         <div class="av">${escHtml(Array.from(r.full_name || r.email || '?')[0] || '?')}</div>
-        <div class="t"><b>${escHtml(r.full_name || r.email)}</b><span>${t('spent_today')} <span class="num">${fmt(r.spent_today)}</span> · ${t('entries_n', { n: r.entries_today })}</span></div>
+        <div class="t"><b>${escHtml(r.full_name || r.email)}${r.role === 'owner' ? ` <span class="pill g" style="font-size:10.5px;padding:1px 7px">${r.engineer_id === (CLOUD.profile && CLOUD.profile.id) ? t('you') : t('role_owner')}</span>` : ''}</b><span>${t('spent_today')} <span class="num">${fmt(r.spent_today)}</span> · ${t('entries_n', { n: r.entries_today })}</span></div>
         <div class="amt"><span class="num">${fmt(r.balance)}</span><span class="stt ${Number(r.awaiting) > 0 ? 'pend' : 'ok'}">${Number(r.awaiting) > 0 ? `${fmt(r.awaiting)} ${t('awaiting_s')}` : t('sar')}</span></div>
       </div>`).join('') || `<div class="emp">${t('no_engineers')}</div>`}</div>`;
 }
