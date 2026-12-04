@@ -247,6 +247,8 @@ body.is-standalone .nav{height:calc(74px + var(--safe-bottom));padding-bottom:va
 .pad button{height:54px;box-shadow:none;background:#fff}
 .dev{border:1.5px dashed var(--line2);border-radius:14px;padding:10px;margin-bottom:10px;background:#FAF8F3}
 .dev .lbl-f{display:flex;align-items:center;gap:6px}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--g1);border-top-color:var(--g7);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .wk-rate{font-size:12.5px;font-weight:700;color:var(--g7);white-space:nowrap}
 </style>
 </head>
@@ -751,7 +753,7 @@ const D = {
     email: "Email", password: "Password", please_wait: "Please wait…", try_demo: "Try the demo without an account",
     demo_hint: "Demo mode keeps sample data on this phone only.", auth_fail: "Could not sign in: {m}", pw_short: "Password must be at least 8 characters",
     team_cash: "Team cash in hand", to_approve: "Review approvals ({n})", engineers: "Engineers", refresh: "Refresh", syncing: "Syncing…",
-    entries_n: "{n} today", awaiting_s: "waiting", no_engineers: "No engineers yet. Ask them to create an account.",
+    entries_n: "{n} entries today", awaiting_s: "waiting", no_engineers: "No engineers yet. Ask them to create an account.",
     approvals: "Approvals", t_appr: "Approvals", rc_over: "Receipts over 500 SAR", topups_t: "Top-up requests", nothing_appr: "Nothing waiting for approval",
     approve: "Approve", reject: "Reject", view_photo: "View photo", view_voucher: "View voucher", approved_msg: "Approved", rejected_msg: "Rejected",
     st_rej: "Rejected", dup_srv: "Duplicate receipt", dup_srv_s: "{n} item(s) were already recorded and were not added again",
@@ -763,7 +765,7 @@ const D = {
     fresh: "Start fresh", fresh_s: "Clear everything and set your opening custody", fresh_q: "Opening custody balance (SAR)", fresh_go: "Clear and start",
     fresh_done: "Started fresh", export: "Export to Excel (CSV)", export_s: "All entries as a spreadsheet file",
     work_seen: "Work seen", equipment: "Equipment", ppe_ok: "Everyone visible wears helmet and vest", conf: "Confidence", frames_lbl: "Frames analysed",
-    video_title: "Site video · {s}", decided_ok: "Decision saved", web_dash: "Web dashboard", web_dash_s: "Charts, statements and approvals on a big screen", unsynced_q: "{n} item(s) are not uploaded yet and will be lost if you sign out. Sign out anyway?"
+    video_title: "Site video · {s}", decided_ok: "Decision saved", web_dash: "Web dashboard", web_dash_s: "Charts, statements and approvals on a big screen", loading_acct: "Loading your account…", load_fail: "Could not load your account", unsynced_q: "{n} item(s) are not uploaded yet and will be lost if you sign out. Sign out anyway?"
   },
   ar: {
     brand: "تمام", gm: "صباح الخير", wName: "خالد", role_w: "مهندس موقع",
@@ -860,7 +862,7 @@ const D = {
     email: "البريد الإلكتروني", password: "كلمة المرور", please_wait: "يرجى الانتظار…", try_demo: "جرّب النسخة التجريبية بدون حساب",
     demo_hint: "الوضع التجريبي يحفظ بيانات نموذجية على هذا الجوال فقط.", auth_fail: "تعذّر الدخول: {m}", pw_short: "كلمة المرور 8 أحرف على الأقل",
     team_cash: "عهدة الفريق النقدية", to_approve: "مراجعة الموافقات ({n})", engineers: "المهندسون", refresh: "تحديث", syncing: "جارٍ المزامنة…",
-    entries_n: "{n} اليوم", awaiting_s: "معلّق", no_engineers: "لا يوجد مهندسون بعد. اطلب منهم إنشاء حساب.",
+    entries_n: "{n} عملية اليوم", awaiting_s: "معلّق", no_engineers: "لا يوجد مهندسون بعد. اطلب منهم إنشاء حساب.",
     approvals: "الموافقات", t_appr: "الموافقات", rc_over: "فواتير أكثر من 500 ر.س", topups_t: "طلبات تغذية العهدة", nothing_appr: "لا يوجد شيء بانتظار الموافقة",
     approve: "موافقة", reject: "رفض", view_photo: "عرض الصورة", view_voucher: "عرض السند", approved_msg: "تمت الموافقة", rejected_msg: "تم الرفض",
     st_rej: "مرفوض", dup_srv: "فاتورة مكررة", dup_srv_s: "{n} عملية مسجلة مسبقاً ولم تُضف مرة أخرى",
@@ -872,7 +874,7 @@ const D = {
     fresh: "البدء من جديد", fresh_s: "مسح كل البيانات وتحديد رصيد العهدة الافتتاحي", fresh_q: "رصيد العهدة الافتتاحي (ر.س)", fresh_go: "مسح والبدء",
     fresh_done: "تم البدء من جديد", export: "تصدير إلى Excel (CSV)", export_s: "كل العمليات في ملف جدول",
     work_seen: "الأعمال المرصودة", equipment: "المعدات", ppe_ok: "كل من يظهر يرتدي الخوذة والسترة", conf: "الثقة", frames_lbl: "اللقطات المحللة",
-    video_title: "فيديو الموقع · {s}", decided_ok: "تم حفظ القرار", web_dash: "لوحة التحكم على الويب", web_dash_s: "الرسوم وكشوف العهدة والموافقات على شاشة كبيرة", unsynced_q: "{n} عملية لم تُرفع بعد وستُفقد عند الخروج. هل تريد الخروج؟"
+    video_title: "فيديو الموقع · {s}", decided_ok: "تم حفظ القرار", web_dash: "لوحة التحكم على الويب", web_dash_s: "الرسوم وكشوف العهدة والموافقات على شاشة كبيرة", loading_acct: "جارٍ تحميل حسابك…", load_fail: "تعذّر تحميل حسابك", unsynced_q: "{n} عملية لم تُرفع بعد وستُفقد عند الخروج. هل تريد الخروج؟"
   }
 };
 
@@ -1269,7 +1271,14 @@ function actRow(a) {
   </div>`;
 }
 
-const meName = () => (isCloud() && CLOUD.profile && CLOUD.profile.full_name) || t('wName');
+const meName = () => isCloud()
+  ? ((CLOUD.profile && CLOUD.profile.full_name) || ((CLOUD.session && CLOUD.session.user.email) || '').split('@')[0] || '…')
+  : t('wName');
+const projLabel = () => {
+  const p = isCloud() && CLOUD.profile;
+  const name = p && p.project_name ? (lang === 'ar' && p.project_name === 'Villa 3 · Al Narjis' ? t('project_name') : p.project_name) : t('project_name');
+  return `${escHtml(name)} · <span class="num">${escHtml((p && p.project_code) || 'CHA-2611')}</span>`;
+};
 
 function topHeader() {
   const off = S.offline;
@@ -1292,7 +1301,7 @@ function wHome() {
     : '';
   return `${topHeader()}
     ${offNote}
-    <button class="proj" data-a="wtab" data-t="me" data-tab="me"><span><small>${t('project_lbl')}</small><b>${t('project_name')} · <span class="num">CHA-2611</span></b></span><span class="mut">${I('chevd')}</span></button>
+    <button class="proj" data-a="wtab" data-t="me" data-tab="me"><span><small>${t('project_lbl')}</small><b>${projLabel()}</b></span><span class="mut">${I('chevd')}</span></button>
     <div class="hero">
       <div class="lbl">${t('cash_hand2')} · العهدة</div>
       <div class="big"><span class="num" id="home-wallet-bal">${Number(S.wallet).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span><small>${t('sar')}</small></div>
@@ -1356,7 +1365,7 @@ function wWallet() {
       <div class="amt" style="color:${m.kind === 'in' ? 'var(--ok)' : 'var(--ink)'}">${m.kind === 'in' ? '+' : '−'}<span class="num">${Number(m.amt).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
     </div>`).join('');
   const amtChip = v => `<button class="chip ${PH.w.topOther ? '' : (reqAmt === v ? 'sel' : '')}" data-a="topAmt" data-v="${v}"><span class="num">${fmt(v)}</span></button>`;
-  return `<div class="h"><div class="hello"><b style="font-size:24px;color:var(--g9)">${t('wallet_t')}</b><small>${t('project_name')} · <span class="num">CHA-2611</span></small></div></div>
+  return `<div class="h"><div class="hello"><b style="font-size:24px;color:var(--g9)">${t('wallet_t')}</b><small>${projLabel()}</small></div></div>
     <div class="hero">
       <div class="lbl">${t('cash_hand2')}</div>
       <div class="big"><span class="num" id="wallet-tab-bal">${Number(S.wallet).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span><small>${t('sar')}</small></div>
@@ -1920,6 +1929,7 @@ function flowUI() {
 function workerUI() {
   const w = PH.w;
   if (!S.mode) return frame(`${bannerHTML()}${authUI()}`, false);
+  if (isCloud() && (!CLOUD.profile || !S.loadedOnce) && canReachCloud()) return frame(`${bannerHTML()}${loadingUI()}`, false);
   if (isOwner()) {
     const nPend = (CLOUD.pendEntries || []).length + (CLOUD.pendTopups || []).length;
     const onav = `<nav class="nav">${nb('home', 'home', 't_home')}${nb('appr', 'check', 't_appr', nPend || '')}${nb('act', 'list', 't_act')}${nb('me', 'user', 't_me')}</nav>`;
@@ -2465,9 +2475,11 @@ const A = {
       CLOUD.session = res.data.session;
       const keepLang = lang;
       S = createDefaultState();
-      Object.assign(S, { mode: 'cloud', lang: keepLang, acts: [], walletMoves: [], feed: [], wallet: 0, spentToday: 0, seenHashes: [], seenKeys: [] });
+      Object.assign(S, { mode: 'cloud', lang: keepLang, acts: [], walletMoves: [], feed: [], wallet: 0, spentToday: 0, seenHashes: [], seenKeys: [], loadedOnce: false });
+      CLOUD.profile = null; CLOUD.team = []; CLOUD.pendEntries = []; CLOUD.pendTopups = []; CLOUD.error = '';
       PH.w.tab = 'home';
       saveState();
+      PH.w.authBusy = false;
       await syncNow();
     } catch (e) {
       PH.w.authErr = t('auth_fail', { m: e.message || String(e) });
@@ -2868,7 +2880,7 @@ function rowToAct(r) {
 async function pull() {
   const uid = CLOUD.session.user.id;
   const prof = await sb.from('profiles').select('*').eq('id', uid).maybeSingle();
-  if (prof.data) CLOUD.profile = prof.data;
+  if (prof.data) { CLOUD.profile = prof.data; S.profile = prof.data; }
   const ws = await sb.rpc('wallet_summary');
   if (!ws.error && ws.data && ws.data[0]) {
     const w = ws.data[0];
@@ -2891,10 +2903,11 @@ async function pull() {
   if (!mv.error) S.ledger = (mv.data || []).map(m => ({ ...m, ...riyadhParts(m.created_at) }));
   if (owner) {
     const tm = await sb.rpc('team_summary');
-    CLOUD.team = tm.error ? [] : (tm.data || []);
+    CLOUD.team = tm.error ? (CLOUD.team || []) : (tm.data || []);
+    S.team = CLOUD.team;
     CLOUD.pendEntries = S.acts.filter(a => a.st === 'pend');
     const pt = await sb.from('topup_requests').select('*, profiles!topup_requests_engineer_id_fkey(full_name)').eq('status', 'pend').order('created_at');
-    CLOUD.pendTopups = pt.error ? [] : (pt.data || []).map(x => ({ ...x, who: x.profiles ? x.profiles.full_name : '', tm: riyadhParts(x.created_at).tm }));
+    CLOUD.pendTopups = pt.error ? (CLOUD.pendTopups || []) : (pt.data || []).map(x => ({ ...x, who: x.profiles ? x.profiles.full_name : '', tm: riyadhParts(x.created_at).tm }));
   }
 }
 
@@ -2917,6 +2930,8 @@ async function syncNow(silent) {
     }
     S.offlineQueue = keep;
     await pull();
+    S.pendTopups = CLOUD.pendTopups;
+    S.loadedOnce = true;
     CLOUD.lastSync = nowT();
     if (dups) banner('alert', t('dup_srv'), t('dup_srv_s', { n: dups }));
   } catch (e) {
@@ -3067,6 +3082,16 @@ function exportCsv() {
 }
 
 /* ---- screens: sign in, owner home, approvals ---- */
+function loadingUI() {
+  const failed = CLOUD.error && !CLOUD.syncing;
+  return `<div class="body" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;min-height:100%">
+    <div class="av" style="width:72px;height:72px;border-radius:22px;font-size:30px;background:var(--g9);color:var(--amber)">ت</div>
+    ${failed ? `<b style="font-size:17px">${t('load_fail')}</b><p class="mut" style="max-width:280px">${escHtml(CLOUD.error)}</p>
+      <button class="btn p" data-a="syncNow">${I('refresh', 16)} ${t('retry')}</button><button class="btn o sm" data-a="signOut">${t('sign_out')}</button>`
+    : `<div class="spin" role="status" aria-label="${escAttr(t('loading_acct'))}"></div><b style="font-size:16px">${t('loading_acct')}</b>`}
+  </div>`;
+}
+
 function authUI() {
   const mode = PH.w.authTab || 'in';
   return `<div class="body" style="padding-bottom:30px">
@@ -3249,11 +3274,17 @@ function afterRender(host) {
 loadState();
 if (navigator.onLine === false && !S.offline) { S.offline = true; S.autoOff = true; }
 initCloud();
+if (isCloud() && S.profile) {
+  CLOUD.profile = S.profile; CLOUD.team = S.team || []; CLOUD.pendTopups = S.pendTopups || [];
+  CLOUD.pendEntries = (S.acts || []).filter(a => a.st === 'pend');
+}
 render();
 if (isCloud() && sb) {
   sb.auth.getSession().then(({ data }) => {
     CLOUD.session = data.session;
     if (!data.session) { S.mode = undefined; saveState(); render(); return; }
+    if (CLOUD.profile && CLOUD.profile.id !== data.session.user.id) { CLOUD.profile = null; S.loadedOnce = false; }
+    render();
     syncNow(true);
   });
   setInterval(() => { if (isCloud() && !document.hidden) syncNow(true); }, 60000);

@@ -1,8 +1,8 @@
 name: Build Tamam iOS (.ipa) & Android (.apk)
 
+# Mobile builds run only when started by hand (Actions → Run workflow, or `gh workflow run`),
+# so pushing web fixes to main updates GitHub Pages without republishing the iPhone/Android apps.
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
 
 permissions:
